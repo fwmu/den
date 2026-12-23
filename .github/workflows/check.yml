@@ -24,14 +24,14 @@ jobs:
           path: new
           persist-credentials: false
       - name: The tests of the checks
-        run: python3 base/tools/test_check.py
+        run: python3 -B base/tools/test_check.py
       - name: Whose names, and what changed
         if: github.event_name == 'pull_request'
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           AUTHOR_ID: ${{ github.event.pull_request.user.id }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 base/tools/check.py base new "$RUNNER_TEMP/releases"
+        run: python3 -B base/tools/check.py base new "$RUNNER_TEMP/releases"
       - uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/rat
@@ -44,7 +44,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           while read -r name version; do
-            if python3 base/tools/uses_crates.py new "$name" "$version"; then
+            if python3 -B base/tools/uses_crates.py new "$name" "$version"; then
               echo "::warning::$name $version uses Rust crates of the den, so the keeper has to prove it."
             else
               rat den prove new "$name" "$version"
