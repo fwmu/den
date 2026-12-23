@@ -1,0 +1,38 @@
+{
+  "name": "zlib",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "d4c9a6456bb37ca321a109dce4fe07aee9bb558d3a9b9d4cb0cebcc326a3b065",
+      "published": 1798065979,
+      "description": "Compress and decompress zlib streams (RFC 1950 and 1951), proved against a small reference decoder. From Rattle's examples, repackaged for rat",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/anthropics/rattle",
+      "dependencies": {
+        "zlib_bytes": "^0.1.0",
+        "zlib_checksum": "^0.1.0",
+        "zlib_codec": "^0.1.0",
+        "zlib_common": "^0.1.0",
+        "zlib_format": "^0.1.0",
+        "zlib_lemmas": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "zlib_blocks": "0.1.0",
+          "zlib_bytes": "0.1.0",
+          "zlib_checksum": "0.1.0",
+          "zlib_codec": "0.1.0",
+          "zlib_common": "0.1.0",
+          "zlib_deflate": "0.1.0",
+          "zlib_format": "0.1.0",
+          "zlib_inflate": "0.1.0",
+          "zlib_lemmas": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}

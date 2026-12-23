@@ -1,0 +1,32 @@
+{
+  "name": "zlib_deflate",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "93a33263f2c415b051d70fafa31f2476d952a64ab4b5e5972b23c0cc150e9df0",
+      "published": 1798065939,
+      "description": "A DEFLATE compressor, proved to be undone by the reference decoder. From Rattle's examples, repackaged for rat",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/anthropics/rattle",
+      "dependencies": {
+        "zlib_blocks": "^0.1.0",
+        "zlib_bytes": "^0.1.0",
+        "zlib_common": "^0.1.0",
+        "zlib_lemmas": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "zlib_blocks": "0.1.0",
+          "zlib_bytes": "0.1.0",
+          "zlib_common": "0.1.0",
+          "zlib_format": "0.1.0",
+          "zlib_lemmas": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}

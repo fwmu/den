@@ -1,0 +1,52 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      # The checks come from main, and the pull request is only looked at.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: new
+          persist-credentials: false
+      - name: The tests of the checks
+        run: python3 base/tools/test_check.py
+      - name: Whose names, and what changed
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 base/tools/check.py base new "$RUNNER_TEMP/releases"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/rat
+          key: rat-v0.1.0-${{ runner.os }}
+      - name: Get rat
+        run: test -x ~/.cargo/bin/rat || cargo install --locked --git https://github.com/querygraph/rat --tag v0.1.0
+      - name: Archives, contracts and version numbers
+        run: rat den check new --base base
+      - name: Prove each new release
+        if: github.event_name == 'pull_request'
+        run: |
+          while read -r name version; do
+            if python3 base/tools/uses_crates.py new "$name" "$version"; then
+              echo "::warning::$name $version uses Rust crates of the den, so the keeper has to prove it."
+            else
+              rat den prove new "$name" "$version"
+            fi
+          done < "$RUNNER_TEMP/releases"

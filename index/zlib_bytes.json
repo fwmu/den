@@ -1,0 +1,27 @@
+{
+  "name": "zlib_bytes",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "50a14cbc74d6652cd82280379368efcba4e14d3288e3fc88a10b43933a2e7388",
+      "published": 1798065839,
+      "description": "Reading and writing bytes, for zlib. From Rattle's examples, repackaged for rat",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/anthropics/rattle",
+      "dependencies": {
+        "zlib_format": "^0.1.0",
+        "zlib_lemmas": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "zlib_format": "0.1.0",
+          "zlib_lemmas": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}

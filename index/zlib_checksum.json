@@ -1,0 +1,27 @@
+{
+  "name": "zlib_checksum",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "367c24b126847d918cc6f65516cc151eb0ba9087ad7478927742afac79e3742e",
+      "published": 1798065852,
+      "description": "The Adler-32 checksum, for zlib. From Rattle's examples, repackaged for rat",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/anthropics/rattle",
+      "dependencies": {
+        "zlib_format": "^0.1.0",
+        "zlib_lemmas": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "zlib_format": "0.1.0",
+          "zlib_lemmas": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}

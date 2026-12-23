@@ -1,0 +1,31 @@
+{
+  "name": "zlib_inflate",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "sha256": "f7de466cb71c960d16ed7c64a7b88c1281cf1227ccea4d8051713a0d01411edc",
+      "published": 1798065962,
+      "description": "A DEFLATE decompressor, proved to agree with the reference decoder. From Rattle's examples, repackaged for rat",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/anthropics/rattle",
+      "dependencies": {
+        "zlib_bytes": "^0.1.0",
+        "zlib_common": "^0.1.0",
+        "zlib_format": "^0.1.0",
+        "zlib_lemmas": "^0.1.0"
+      },
+      "caps": [],
+      "proof": {
+        "by": "publisher",
+        "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "with": {
+          "zlib_bytes": "0.1.0",
+          "zlib_common": "0.1.0",
+          "zlib_format": "0.1.0",
+          "zlib_lemmas": "0.1.0"
+        }
+      },
+      "yanked": null
+    }
+  ]
+}
