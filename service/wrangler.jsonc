@@ -1,4 +1,4 @@
-// Not deployed yet. The secrets are GITHUB_SECRET, GOOGLE_SECRET and KEEPER_HASH, and they never go in a file here.
+// Online since 2026-12-23. The client IDs are public. The secrets are GITHUB_SECRET, GOOGLE_SECRET and KEEPER_HASH, and they never go in a file here.
 {
   "name": "den-publish",
   "main": "src/index.js",
@@ -9,7 +9,7 @@
   "triggers": {"crons": ["17 4 * * *"]},
   // In a minute, from one address.
   "ratelimits": [{"name": "KNOCK", "namespace_id": "1001", "simple": {"limit": 60, "period": 60}}],
-  "vars": {"ORIGIN": "https://publish.rattle.fast"},
-  "d1_databases": [{"binding": "DB", "database_name": "den-publish", "database_id": "to-be-made"}],
+  "vars": {"ORIGIN": "https://publish.rattle.fast", "GITHUB_ID": "Ov23liBuLCzs3xuIGHuH", "GOOGLE_ID": "356119998074-5bbsufp359ook7pddh2gjp1au0eb36f9.apps.googleusercontent.com"},
+  "d1_databases": [{"binding": "DB", "database_name": "den-publish", "database_id": "85fb6a3b-2547-478d-9a42-3535e7795dfe"}],
   "r2_buckets": [{"binding": "INBOX", "bucket_name": "den-inbox"}]
 }
