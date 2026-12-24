@@ -16,7 +16,7 @@ const FORMS = {
 let login = {state: 'none', text: ''}, setup = {state: 'none', step: ''}, given = null
 
 const run = (words, {input, env = {}, heard = () => {}, quiet = false} = {}) => new Promise(done => {
-  const child = spawn(words[0], words.slice(1), {cwd: here, env: {...process.env, WRANGLER_SEND_METRICS: 'false', ...env}, stdio: ['pipe', 'pipe', 'pipe']})
+  const child = spawn(words[0], words.slice(1), {cwd: here, env: {...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', ...env}, stdio: ['pipe', 'pipe', 'pipe']})
   for (const out of [child.stdout, child.stderr]) out.on('data', d => { heard(String(d)); if (!quiet) process.stdout.write(d) })
   child.on('error', () => done(1)).on('exit', code => done(code ?? 1))
   child.stdin.on('error', () => {}).end(input ?? '')
@@ -49,13 +49,14 @@ async function setUp() {
 
 const e = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
 function page(wrong = '') {
-  const busy = login.state === 'waits' || setup.state === 'runs'
+  const busy = login.state === 'waits' || setup.state === 'runs', often = login.state === 'waits' && login.text.includes('enter the code') ? 15 : 3
   const plain = login.text.replace(/\x1b\[[0-9;]*m/g, '')
-  const link = /https:\/\/[a-z.]*cloudflare\.com\/\S+/.exec(plain)?.[0]
-  const code = /\b[A-Z0-9]{4}-?[A-Z0-9]{4}\b/.exec(plain.replace(/https?:\S+/g, ''))?.[0]
+  // Only the login's own page: wrangler also prints links to its docs.
+  const link = /https:\/\/dash\.cloudflare\.com\/oauth2\/\S+/.exec(plain)?.[0]
+  const code = /enter the code:\s+(\S+)/.exec(plain)?.[1]
   const first = {
     none: '<form method="post" action="login"><button>Start the Cloudflare login</button></form>',
-    waits: link ? `<p><a href="${e(link)}" target="_blank" rel="noreferrer">Open Cloudflare</a> and approve it.${code ? ` The code is <b>${e(code)}</b>.` : ''} Then come back here.</p>` : '<p>Asking Cloudflare…</p>',
+    waits: link ? `${code ? `<p>Copy this code:</p><p class="code">${e(code)}</p>` : ''}<p><a href="${e(link)}" target="_blank" rel="noreferrer">Open Cloudflare</a>${code ? ', enter the code' : ''} and approve it within 5 minutes. Then come back here.</p>` : '<p>Asking Cloudflare…</p>',
     failed: '<p>That didn’t work.</p><form method="post" action="login"><button>Try again</button></form>',
     done: '<p>✓ Logged in.</p>',
   }[login.state]
@@ -66,8 +67,8 @@ function page(wrong = '') {
     failed: `<p>This step failed: ${e(setup.step)}. Claude can read why, without the secrets.</p><form method="post" action="again"><button>Try again</button></form><form method="post" action="retype"><button>Type them again</button></form>`,
     done: '<p>✓ All set. The secrets are at Cloudflare, and gone from here. You can close this.</p>',
   }[setup.state]
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">${busy ? '<meta http-equiv="refresh" content="4">' : ''}<title>Set up the den’s logins</title>
-<style>:root{color-scheme:light dark}body{font:18px/1.5 system-ui;max-width:32rem;margin:auto;padding:1rem}label{display:block;margin:1rem 0;font-weight:600}input{display:block;width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:.7rem}button{font:inherit;font-weight:600;padding:.7rem 1.2rem;margin:.4rem 0}.no{color:#c22}</style>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">${busy ? '<meta http-equiv="refresh" content="' + often + '">' : ''}<title>Set up the den’s logins</title>
+<style>:root{color-scheme:light dark}body{font:18px/1.5 system-ui;max-width:32rem;margin:auto;padding:1rem}label{display:block;margin:1rem 0;font-weight:600}input{display:block;width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:.7rem}button{font:inherit;font-weight:600;padding:.7rem 1.2rem;margin:.4rem 0}.no{color:#c22}.code{font:700 2rem ui-monospace,monospace;user-select:all;-webkit-user-select:all}</style>
 <h1>Set up the den’s logins</h1>${wrong && `<p class="no" role="alert">${e(wrong)}</p>`}<h2>1. Cloudflare</h2>${first}${login.state === 'done' ? `<h2>2. The two apps</h2>${second}` : ''}</html>`
 }
 
