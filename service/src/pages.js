@@ -76,7 +76,7 @@ export const privacy = visitor => page('What we keep about you', html`
 <ul><li>Your number at GitHub or Google. That is how we know you again.</li>
 <li>Your email address there, if they say that it's verified. Only you and the keeper can see it. We use it only to write to you about your packages.</li>
 <li>The name you choose here, which is public, and what you publish.</li>
-<li>Your tokens and sessions as hashes, when each token was last used, and a list of what was done with your account.</li></ul>
+<li>Your tokens and sessions as hashes, when each token was last used, and for a year a list of what was done with your account.</li></ul>
 <p>We never get your password or anything else from GitHub or Google. There is no advertising and no tracking, and we give none of this to others.</p>
 <p>There are two cookies: one while you log in, and one that keeps you logged in for 30 days.</p>
 <p>You can delete the account on its page. Releases in the den stay, since other people's proofs need them.</p>`, {visitor})

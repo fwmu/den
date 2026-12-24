@@ -286,3 +286,24 @@ test('logging out ends the session, and an old one is no good', async () => {
   await w.db.prepare('UPDATE sessions SET expires = 5').run()
   assert.equal((await b.go('/me')).to, '/login')
 })
+
+test('one address can only knock so often', async () => {
+  const go = (from, path = '/login/github') => w.mf.dispatchFetch('http://publish.test' + path, {
+    method: 'POST', redirect: 'manual', headers: {origin: 'http://publish.test', 'cf-connecting-ip': from},
+  }).then(async a => (await a.text(), a.status))
+  const all = []
+  for (let i = 0; i < 70; i++) all.push(await go('192.0.2.1'))
+  assert.equal(all.filter(s => s === 429).length, 10)
+  assert.equal(await go('192.0.2.2'), 303)
+})
+
+test('what is over goes', async () => {
+  const a = await w.person('ann', 7)
+  await w.browser().go('/login/github', {form: {}})
+  await w.db.prepare('UPDATE logins SET expires = 5').run()
+  await w.db.prepare("INSERT INTO sessions VALUES ('x', (SELECT max(id) FROM accounts), 1, 5)").run()
+  await w.db.prepare('INSERT INTO events (account, at, what) VALUES (1, 5, ?)').bind('long ago').run()
+  await w.harness.getWorker().scheduled({cron: '17 4 * * *'})
+  assert.deepEqual([await count('logins'), await count('sessions'), await count('events', "what = 'long ago'")], [0, 1, 0])
+  assert.match((await a.go('/me')).text, /<h1>ann/)
+})

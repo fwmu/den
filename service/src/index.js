@@ -114,6 +114,11 @@ export default {
     const machine = path.startsWith('/api/') || path.startsWith('/keep/')
     let answer
     try {
+      // Whatever writes or asks a provider costs something, so one address can do it only so often.
+      const from = request.headers.get('cf-connecting-ip')
+      if ((request.method !== 'GET' || path.endsWith('/back')) && from && !(await env.KNOCK.limit({key: from})).success) {
+        throw new No(429, 'That was too often. Wait a minute.')
+      }
       if (path === '/style.css') answer = new Response(pages.STYLE, {headers: {'content-type': 'text/css', 'cache-control': 'public, max-age=3600'}})
       else answer = await (machine ? api : web)(env, request, path)
     } catch (error) {
@@ -123,5 +128,14 @@ export default {
       answer = machine ? Response.json({errors: [{detail: why}]}, {status}) : pages.page(status === 404 ? 'Not found' : "That didn't work", why, {status})
     }
     return guarded(answer, env)
+  },
+  /** Once a day: what is over isn't kept. */
+  async scheduled(_, env) {
+    const db = (sql, ...values) => env.DB.prepare(sql).bind(...values)
+    await env.DB.batch([
+      db('DELETE FROM logins WHERE expires < ?', now()),
+      db('DELETE FROM sessions WHERE expires < ?', now()),
+      db('DELETE FROM events WHERE at < ?', now() - 365 * 86400),
+    ])
   },
 }

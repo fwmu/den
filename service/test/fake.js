@@ -55,7 +55,9 @@ export async function world({origin = 'http://publish.test', choose = false} = {
     },
     secrets: {GITHUB_SECRET: 'github-secret', GOOGLE_SECRET: 'google-secret', KEEPER_HASH: hash(KEEPER)},
   }]})
-  const mf = {dispatchFetch: (...args) => harness.fetch(...args)}
+  // Each request comes from an address of its own, unless a test says otherwise.
+  let last = 0
+  const mf = {dispatchFetch: (url, init = {}) => harness.fetch(url, {...init, headers: {'cf-connecting-ip': `2001:db8::${(++last).toString(16)}`, ...init.headers}})}
   let db
   try {
     await harness.listen()
@@ -105,5 +107,5 @@ export async function world({origin = 'http://publish.test', choose = false} = {
     await b.go('/me/handle', {form: {handle}})
     return b
   }
-  return {mf, db, people, browser, call, upload, person, async end() { await harness.close(); server.close(); server.closeAllConnections() }}
+  return {harness, mf, db, people, browser, call, upload, person, async end() { await harness.close(); server.close(); server.closeAllConnections() }}
 }
