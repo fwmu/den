@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import {after, before, beforeEach, test} from 'node:test'
+import {tell} from '../src/alert.js'
 import {KEEPER, hash, world} from './fake.js'
 
 let w
 before(async () => { w = await world() })
 after(() => w.end())
 beforeEach(async () => {
-  for (const t of ['events', 'releases', 'owners', 'names', 'tokens', 'logins', 'sessions', 'identities', 'accounts']) await w.db.prepare(`DELETE FROM ${t}`).run()
+  for (const t of ['told', 'events', 'releases', 'owners', 'names', 'tokens', 'logins', 'sessions', 'identities', 'accounts']) await w.db.prepare(`DELETE FROM ${t}`).run()
 })
 const count = (table, where = '1') => w.db.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`).first('n')
 const keep = (path, json) => w.call('/keep/v1/' + path, {token: KEEPER, ...(json ? {method: 'POST', json} : {})})
@@ -306,4 +307,40 @@ test('what is over goes', async () => {
   await w.harness.getWorker().scheduled({cron: '17 4 * * *'})
   assert.deepEqual([await count('logins'), await count('sessions'), await count('events', "what = 'long ago'")], [0, 1, 0])
   assert.match((await a.go('/me')).text, /<h1>ann/)
+})
+
+test('the keeper gets one email about all that is new, and none twice', async () => {
+  const token = await (await w.person('ann', 7)).token()
+  const sent = []
+  let down = false
+  const env = {DB: w.db, ALERT_TO: 'keeper@example.com', MAIL: {send: async m => { if (down) throw new Error('no mail today'); sent.push(m) }}}
+  await tell(env)
+  assert.equal(sent.length, 0)
+  await w.upload(token, 'shape')
+  await tell({...env, ALERT_TO: undefined})
+  down = true
+  await assert.rejects(tell(env))
+  assert.equal(await count('told'), 0, 'what failed is tried again')
+  down = false
+  await tell(env)
+  await tell(env)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].subject, 'The den: shape 1.0.0 waits for you')
+  assert.equal(sent[0].to, 'keeper@example.com')
+  assert.match(sent[0].text, /- shape 1\.0\.0, from ann \(a new name\)\n\nOne upload waits in all/)
+  assert.doesNotMatch(sent[0].text, /ann@example/, 'no address of a publisher')
+  const first = (await w.db.prepare('SELECT id FROM releases').first()).id
+  for (const state of ['ready', 'published']) assert.equal((await keep('releases/' + first, {state})).status, 200)
+  await w.upload(token, 'shape', '1.1.0')
+  await w.upload(token, 'other')
+  await tell(env)
+  assert.equal(sent.length, 2)
+  assert.equal(sent[1].subject, 'The den: 2 uploads wait for you')
+  assert.match(sent[1].text, /- shape 1\.1\.0, from ann\n- other 1\.0\.0, from ann \(a new name\)\n\n2 uploads wait in all/)
+  // An upload that was decided needs no note any more.
+  const {id} = await w.db.prepare("SELECT id FROM releases WHERE name = 'other'").first()
+  assert.equal((await keep('releases/' + id, {state: 'refused', why: 'a test'})).status, 200)
+  await w.harness.getWorker().scheduled({cron: '17 4 * * *'})
+  assert.equal(await count('told'), 1)
+  await w.harness.getWorker().scheduled({cron: '*/10 * * * *'})
 })

@@ -73,3 +73,7 @@ CREATE TABLE IF NOT EXISTS events (                        -- what was done to a
   what TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_account ON events(account, at);
+CREATE TABLE IF NOT EXISTS told (                          -- the uploads that the keeper had an email about
+  release TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+);

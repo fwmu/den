@@ -13,6 +13,8 @@ npm test                      # with a made-up GitHub and Google, in Cloudflare'
 node test/try.js              # the same, to click through at http://localhost:8788
 ```
 
+Every ten minutes, the keeper gets one email about the uploads that came since the last. It needs a sending domain at Cloudflare, an address there that is verified, and that address as the secret `ALERT_TO`.
+
 `tools/inbox.py` is the keeper's side. `rat login` and `rat publish` are the publisher's.
 
 `ask.js` and `open.sh` set it up. It needs an OAuth app at GitHub and one at Google with the address `https://publish.rattle.fast/login/PROVIDER/back`, and the secrets `GITHUB_SECRET`, `GOOGLE_SECRET` and `KEEPER_HASH`, which is the SHA-256 of the keeper's token. An update is `wrangler deploy` here. After a pull request with a new name, run `tools/inbox.py names`.

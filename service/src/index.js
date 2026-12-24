@@ -2,7 +2,9 @@ import {No, body, now, sha256, cookie, cookies} from './util.js'
 import * as login from './login.js'
 import * as pages from './pages.js'
 import * as publish from './publish.js'
+import {tell} from './alert.js'
 
+const DAILY = '17 4 * * *'
 const see = (to, headers = {}) => new Response(null, {status: 303, headers: {location: to, ...headers}})
 // Names that could be taken for somebody who speaks for the den.
 const RESERVED = new Set('admin administrator anthropic den google github help keeper keepers moderator official owner rat rattle root rox security staff support system vox deleted'.split(' '))
@@ -129,13 +131,15 @@ export default {
     }
     return guarded(answer, env)
   },
-  /** Once a day: what is over isn't kept. */
-  async scheduled(_, env) {
+  /** Every ten minutes the keeper hears of new uploads. Once a day, what is over goes. */
+  async scheduled({cron}, env) {
+    if (cron !== DAILY) return tell(env)
     const db = (sql, ...values) => env.DB.prepare(sql).bind(...values)
     await env.DB.batch([
       db('DELETE FROM logins WHERE expires < ?', now()),
       db('DELETE FROM sessions WHERE expires < ?', now()),
       db('DELETE FROM events WHERE at < ?', now() - 365 * 86400),
+      db("DELETE FROM told WHERE release NOT IN (SELECT id FROM releases WHERE state = 'waiting')"),
     ])
   },
 }

@@ -6,9 +6,11 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{"pattern": "publish.rattle.fast", "custom_domain": true}],
-  "triggers": {"crons": ["17 4 * * *"]},
+  "triggers": {"crons": ["17 4 * * *", "*/10 * * * *"]},
   // In a minute, from one address.
   "ratelimits": [{"name": "KNOCK", "namespace_id": "1001", "simple": {"limit": 60, "period": 60}}],
+  // Mail to the keeper about new uploads. The address is the secret ALERT_TO, and without it no mail goes out.
+  "send_email": [{"name": "MAIL", "allowed_sender_addresses": ["den@rattle.fast"]}],
   "vars": {"ORIGIN": "https://publish.rattle.fast", "GITHUB_ID": "Ov23liBuLCzs3xuIGHuH", "GOOGLE_ID": "356119998074-5bbsufp359ook7pddh2gjp1au0eb36f9.apps.googleusercontent.com"},
   "d1_databases": [{"binding": "DB", "database_name": "den-publish", "database_id": "85fb6a3b-2547-478d-9a42-3535e7795dfe"}],
   "r2_buckets": [{"binding": "INBOX", "bucket_name": "den-inbox"}]
