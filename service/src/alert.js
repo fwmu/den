@@ -19,7 +19,7 @@ export async function tell(env) {
   await env.MAIL.send({
     from: FROM, to: env.ALERT_TO,
     subject: results.length === 1 ? `The den: ${one.name} ${one.version} waits for you` : `The den: ${results.length} uploads wait for you`,
-    text: `New at publish.rattle.fast:\n\n${lines.join('\n')}\n\n${all === 1 ? 'One upload waits' : `${all} uploads wait`} in all. Nobody has checked or read this yet, and nothing gets into the den by itself.\nTo go on, run \`tools/inbox.py pull SHELF\` in querygraph/den.\n`,
+    text: `New at publish.rattle.fast:\n\n${lines.join('\n')}\n\n${all === 1 ? 'One upload waits' : `${all} uploads wait`} in all. Nobody has checked or read this yet. The keeper's job proves what comes in and publishes what the rules allow.\nThe rest waits for you, such as an author's first package.\n`,
   })
   // Only once it's sent, so that a failure is tried again.
   await env.DB.batch(results.map(r => env.DB.prepare('INSERT OR IGNORE INTO told (release, at) VALUES (?, ?)').bind(r.id, now())))

@@ -28,7 +28,8 @@ export const front = visitor => page('Publish in the den', html`
 <p>The den is a registry for <a href="https://github.com/anthropics/rattle">Rattle</a>. Here you get an account and a token for <a href="https://github.com/querygraph/rat">rat</a>.</p>
 <pre>rat login        # once, with a token from your account
 rat publish      # prove the package and send it</pre>
-<p>Your release waits until we have proved it again and a keeper has read it. Then it goes into the den.</p>
+<p><a href="https://github.com/querygraph/rat/blob/main/guide/5-publishing.md#the-public-den">How to publish, step by step</a> · <a href="https://firstpair.org/books/rat/">The whole Rat Guide</a></p>
+<p>We prove your release again. A keeper reads your first package, which can take some days. After that, a release that passes every check goes into the den by itself, unless it <a href="https://github.com/querygraph/den#what-a-keeper-reads">needs a keeper too</a>.</p>
 <p>${visitor ? html`<a class="button" href="/me">Your account</a>` : html`<a class="button" href="/login">Log in</a>`}</p>
 <p>If you'd rather use pull requests, <a href="https://github.com/querygraph/den">you can</a>.</p>`, {visitor})
 

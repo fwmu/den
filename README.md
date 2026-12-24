@@ -2,6 +2,8 @@
 
 [den.rattle.fast](https://den.rattle.fast) is a registry for [Rattle](https://github.com/anthropics/rattle). Its packages are called scutes. You publish one with an account at [publish.rattle.fast](https://publish.rattle.fast), or by pull request here. You need [rat](https://github.com/querygraph/rat) 0.2.0 or newer, and Docker.
 
+**New here?** [How to publish, step by step](https://github.com/querygraph/rat/blob/main/guide/5-publishing.md#the-public-den), also at [fp.ms/rat-publish](https://fp.ms/rat-publish). It's a chapter of [The Rat Guide](https://firstpair.org/books/rat/).
+
 The den also has Rust crates. [Rox](https://github.com/querygraph/rox) checks those, and they aren't in this repository.
 
 ## Publish a scute
@@ -35,10 +37,20 @@ A name that came by pull request belongs to that GitHub account. Log in with it 
 ## What happens then
 
 1. The name has to be yours, nothing published may change, the version number has to fit the contracts, and the package needs a license. Then each new release is proved again, in a container without a network. GitHub does this for a pull request, and the keeper for an upload.
-2. A keeper reads it.
-3. The keeper proves the release again, signs the den's new list and uploads it. The key isn't on GitHub or at the publishing service, so nothing is in the den until this is done.
+2. A keeper reads it, or it goes on by itself: see below.
+3. The den's new list is signed and uploaded from a machine of the keeper's. What came by pull request is proved there again first. The key isn't on GitHub or at the publishing service, so nothing is in the den until this is done.
 
-There is one keeper now, so this can take some days. The 72 hours that rat waits before it picks a new release begin when the keeper takes it in.
+### What a keeper reads
+
+An upload goes into the den without anybody reading it if it passes every check and its account already has something in the den. A keeper reads it first, and that can take some days, if:
+
+- it's the first package of its account, or its name first came by pull request,
+- it may do something that the release before it didn't: IO, foreign code or axioms. For a new package, that is any of these,
+- its name is new and a single word, or close to somebody else's,
+- its license or the license's text is missing,
+- it needs a package that waits itself.
+
+A keeper reads every pull request. The 72 hours that rat waits before it picks a new release begin when it's in the den.
 
 If a pull request's package uses one of the den's Rust crates, GitHub can't prove it, since those aren't here. The check says so, and the keeper proves it.
 
@@ -57,7 +69,9 @@ If a package breaks these rules, or a name is yours by right, open an issue.
 ## For the keeper
 
 ```sh
-tools/inbox.py pull SHELF     # check and prove the uploads that wait, then read and commit them
+tools/keep.py run HOME        # what the job runs: publish what may go in by itself. With an ID, also that upload
+tools/keep.py show HOME       # what waits for the keeper, and why
+tools/inbox.py pull SHELF     # by hand: check and prove the uploads that wait, then read and commit them
 tools/admit.py SHELF          # take in what was merged: prove it, and date it today
 rat den sign SHELF --key KEY  # KEY is never in this repository
 ```
