@@ -47,6 +47,17 @@ class Test(unittest.TestCase):
         self.no("has to hold", NONE, den({}, release("1.0.0")))
         self.no("has to hold", NONE, den({"me": True}, release("1.0.0")))
 
+    def test_accounts_of_the_den(self):
+        old = den({"ann": "den:5"}, release("1.0.0"))
+        for owners in ({"me": 1}, {"ann": "den:5", "me": 1}, {"ann": "den:1"}):
+            self.no("belongs to ann at", old, den(owners, release("1.0.0"), release("1.1.0")))
+        self.no("has to hold", NONE, den({"me": "den:1"}, release("1.0.0")))
+        both = den({"ann": "den:5", "me": 1}, release("1.0.0"))
+        self.ok(both, den({"ann": "den:5", "me": 1}, release("1.0.0"), release("1.1.0")))
+        self.no("belongs to ann, me", both, den({"ann": "den:5", "me": 1}, release("1.0.0"), release("1.1.0")), YOU)
+        for owners in ({"me": 1}, {"ann": "den:6", "me": 1}, {"ann": 1, "me": 1}):
+            self.no("only the keeper can change ann", both, den(owners, release("1.0.0")))
+
     def test_claims(self):
         self.no("Only the keeper", NONE, den({"me": 1}, release("1.0.0", proof={"by": "den"})))
         self.no("only what is proved", NONE, den({"me": 1}, release("1.0.0", proof=None)))

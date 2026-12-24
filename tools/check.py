@@ -93,7 +93,13 @@ def check(old, new, login, number, now, account=account):
     for name in sorted({m[2] or m[4] for m in places.values()}):
         was, will = read(old, f"owners/{name}.json"), read(new, f"owners/{name}.json")
         example = f'owners/{name}.json has to hold the accounts that may publish it, such as {json.dumps({login: number})}'
-        if not will or not all(re.fullmatch(r"[A-Za-z0-9-]+", k) and type(v) is int for k, v in will.items()):
+        # `den:N` is an account of the den's own, and only the keeper writes that.
+        apart = {k for k, v in (was or {}).items() if type(v) is str}
+        if was and apart == was.keys():
+            raise No(f"`{name}` belongs to {', '.join(was)} at publish.rattle.fast. Its releases come with `rat publish`.")
+        if {k: (will or {}).get(k) for k in apart} != {k: was[k] for k in apart}:
+            raise No(f"only the keeper can change {', '.join(apart)} in owners/{name}.json")
+        if not will or not all(re.fullmatch(r"[A-Za-z0-9-]+", k) and (k in apart or type(v) is int) for k, v in will.items()):
             raise No(example)
         if number not in (was or will).values():
             raise No(f"`{name}` belongs to {', '.join(was)}, and not to {login}" if was else example)
